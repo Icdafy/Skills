@@ -1,6 +1,6 @@
 # 国企公文写作与排版（officialese-skill）
 
-当前分发版本：**1.3.0**；变更见 [CHANGELOG.md](CHANGELOG.md)。
+当前分发版本：**1.3.1**；变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 Antigravity 安装与调用见 [执行说明](references/antigravity.md)。
 
@@ -22,7 +22,7 @@ Python 3.10+；安装和完整性检查使用标准库，DOCX 生成需 `require
 
 ## 完整安装例子
 
-从 [单技能 ZIP](https://github.com/Icdafy/Skills/releases/download/officialese-skill%2Fv1.3.0/officialese-skill.zip) 下载，解压后进入 `officialese-skill`；不要只复制 SKILL.md。从 Release 下载本页版本的 ZIP，源码安装使用 main；核对本页版本与[VERSION](VERSION)。
+从 [单技能 ZIP](https://github.com/Icdafy/Skills/releases/download/officialese-skill%2Fv1.3.1/officialese-skill.zip) 下载，解压后进入 `officialese-skill`；不要只复制 SKILL.md。从 Release 下载本页版本的 ZIP，源码安装使用 main；核对本页版本与[VERSION](VERSION)。
 
 ```powershell
 cd "C:/下载/技能包/officialese-skill"
@@ -45,6 +45,8 @@ $officialese-skill 帮我起草关于开展项目资料归档的通知，发给�
 Claude Code 输入 `/officialese-skill 帮我起草关于开展项目资料归档的通知，发给各部门，落款为示例公司。`；自然语言直接使用“帮我起草关于开展项目资料归档的通知，发给各部门，落款为示例公司。”。先补齐 SKILL.md 要求的缺失输入；不得编造事实。
 
 ## 已验证环境
+
+1.3.1（2026-12-22）在 Windows、Python 3.12.10 下通过本技能 7 项回归测试。使用 Microsoft Word 16.0 对比修复前后的 8 份合成样例，检查了一至四级标题、连续标题、长段、表格、落款和单份及多份附件的分页。
 
 1.2.0（2026-11-10）：仅新增和修订写作规则文档，脚本未改，回归与烟测重跑通过；逻辑规则在各客户端的实际成文效果未实测。
 

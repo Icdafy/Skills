@@ -60,6 +60,10 @@ class OfficialFormatTests(unittest.TestCase):
         generator.add_attachments(doc, ['附件1.《实施方案（试行）》。', '《》'])
         self.assertEqual([p.text for p in doc.paragraphs if p.text],
                          ['附件：实施方案（试行）'])
+        self.assertFalse(doc.paragraphs[-1].paragraph_format.page_break_before)
+        generator.add_appendices(doc, [{'title': '实施方案（试行）'}])
+        label = next(p for p in doc.paragraphs if p.text == '附件：')
+        self.assertTrue(label.paragraph_format.page_break_before)
         doc = Document()
         generator.configure_styles(doc)
         generator.add_attachments(doc, ['附件一：申报表；', '附件2.测算表！'])
@@ -74,6 +78,54 @@ class OfficialFormatTests(unittest.TestCase):
                                + items[1].paragraph_format.first_line_indent.pt, 80, places=1)
         for item in items:
             self.assertEqual(item._p.pPr.find(qn('w:autoSpaceDE')).get(qn('w:val')), '0')
+
+    def test_only_appendix_labels_start_new_pages(self):
+        headings = ['一、工作安排', '（一）检查范围', '1.现场记录', '（1）检查台账。']
+        sections = []
+        for level, text in reversed(list(enumerate(headings, 1))):
+            sections = [{'heading': text, 'level': level, 'children': sections,
+                         'paragraphs': ['按期报送。'] if level == 4 else []}]
+        spec = {
+            'body': ['请各部门落实以下要求。'], 'sections': sections,
+            'attachments': ['检查表', '记录表'], 'issuer': '示例公司', 'date': '2026年12月22日',
+            'appendices': [{'title': '检查表', 'sections': sections},
+                           {'title': '记录表', 'body': ['记录如下：', {'table': [['项目'], ['检查']]}]}],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'pagination.docx'
+            generator.build_docx(spec, path)
+            doc = Document(path)
+        numbered = [p for p in doc.paragraphs if p.text in headings]
+        self.assertEqual([p.text for p in numbered], headings * 2)
+        for p in numbered:
+            with self.subTest(heading=p.text):
+                fmt = p.paragraph_format
+                self.assertIs(fmt.keep_with_next, False)
+                self.assertIs(fmt.page_break_before, False)
+                self.assertIs(fmt.keep_together, False)
+                self.assertIs(fmt.widow_control, False)
+        starts = [p for p in doc.paragraphs if p.paragraph_format.page_break_before]
+        self.assertEqual([p.text for p in starts], ['附件1：', '附件2：'])
+        self.assertTrue(all(p.paragraph_format.keep_with_next for p in starts))
+        self.assertFalse(doc.element.body.xpath('.//w:br[@w:type="page"] | .//w:pPr/w:sectPr'))
+        # 正文末段、附件说明、署名和表格引导句仍按原规则与下段同页。
+        for text in ('按期报送。', '附件：1.检查表', '2.记录表', '示例公司', '记录如下：'):
+            p = next(p for p in doc.paragraphs if p.text == text)
+            self.assertTrue(p.paragraph_format.keep_with_next, text)
+
+    def test_following_blocks_do_not_rebind_headings(self):
+        for block in ('table', 'attachments', 'signature'):
+            with self.subTest(block=block):
+                doc = Document()
+                generator.configure_styles(doc)
+                generator.add_heading(doc, '一、工作安排', 1)
+                if block == 'table':
+                    generator.add_table(doc, [['项目'], ['检查']])
+                elif block == 'attachments':
+                    generator.add_attachments(doc, ['检查表'], keep_with_body=True)
+                else:
+                    generator.add_signature_block(doc, '示例公司', '2026年12月22日')
+                self.assertIs(doc.paragraphs[0].paragraph_format.keep_with_next, False)
 
     def test_saved_document_spacing_parentheses_and_whole_page_field(self):
         with tempfile.TemporaryDirectory() as temp:

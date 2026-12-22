@@ -43,7 +43,7 @@
       "name": "officialese-skill",
       "source": "./officialese-skill",
       "description": "起草、改写、润色并排版中国国企公文及Word文件：通知、请示、报告、函、批复、会议纪要、上会议题、情况说明、方案、分析材料等；按实际公文的句式和结构成文，论证有据、上下文连贯，去除口语和机器腔，识别行文方向，按公司版式输出DOCX。投委会表决议题、投后报告、立项报告章节另用专门技能。",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "strict": false,
       "skills": [
         "./"

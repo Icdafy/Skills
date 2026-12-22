@@ -67,6 +67,12 @@ When the user asks for plain text rather than DOCX, preserve the same order. Mai
 - Fourth-level `（1）` points should include punctuation when written as a sentence or clause.
 - In DOCX, all four heading levels use a Word first-line indent of 2 Chinese characters; in plain text, prefix them with `　　`.
 
+## 标题与附件分页（硬性规则）
+
+- 正文和附件内部的一至四级标题均另起一段，接着上一段排。版心内还能容纳一行标题时，标题必须从本页起排，余下内容自然跨页。连续出现多级标题时逐段排版，不为整组标题或后续长段预留空间。
+- 在 Word 中关闭各级标题的“段前分页”“与下段同页”“段中不分页”和“孤行控制”。排版已有文件时，清除专为标题换页插入的分页符、换页分节符或空段。保留表格引导句与表格同页、落款不单独成页等原有规则，不将这些同页要求向前延伸到标题。
+- 仅文末的每份附件正文（`appendices`）分别从新页开始。在各自的附件标注段设置“段前分页”，不再叠加分页符。附件说明清单（`attachments`）仍排在正文后、落款前。附件内容可自然续页。
+
 ## 行文方向 and Front-Matter Notes
 
 - 上行文: usually includes 请示 or 报告. The 发文字号 may be placed left with one-character left clearance, and the 签发人 is placed to the right of the 发文字号. Use `签发人` in 三号仿宋 and the signer's name in 三号楷体.
@@ -102,7 +108,7 @@ Column 1 is the left margin; `附件：` occupies columns 3–5, the serial colu
   - A wider serial (`10.` and up) shifts only that item's own name column; every item still hangs under itself.
 - Names take no 书名号 and no trailing punctuation. Remove `《》` and trailing sentence/separator punctuation (including 。；，、．：！？ and ASCII equivalents), while preserving meaningful closing parentheses in names such as `实施方案（试行）`.
 - Do not repeat `附件：` on the continuation items.
-- Attachment bodies start on a new page. The top-left label is 三号仿宋_GB2312 with no indent: `附件：` for a sole attachment, `附件1：` `附件2：` … for several. The attachment title follows in 二号方正小标宋简体, centered (it may wrap), then one blank line, then the body under the same heading, body and table rules as the main text.
+- Each appendix starts on its own new page. The top-left label is 三号仿宋_GB2312 with no indent: `附件：` for a sole attachment, `附件1：` `附件2：` … for several. The attachment title follows in 二号方正小标宋简体, centered (it may wrap), then one blank line, then the body under the same heading, body and table rules as the main text.
 
 ## 发文机关署名、成文日期与页码
 
@@ -150,6 +156,7 @@ Column 1 is the left margin; `附件：` occupies columns 3–5, the serial colu
 - Every digit, Latin letter and `%` outside the footer is Times New Roman, including inside parentheses and tables; Chinese characters keep their Chinese faces.
 - Title lines and numbered headings have exactly 30 pt spacing; body, 附件说明 and signature have exactly 28 pt spacing.
 - All body paragraphs and body headings have a two-character first-line indent.
+- If a page starts with a numbered heading, check that the previous page could not fit its first line. Check that each appendix label starts a fresh page without an intervening blank page.
 - `附件：` starts 2 characters in; multiple attachments are numbered `1.` `2.`, with later serials at 5 characters.
 - Every attachment name that wraps hangs under its own first-line name column, not at the margin.
 - Attachment names carry no 书名号 and no trailing punctuation.

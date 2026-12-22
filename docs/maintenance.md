@@ -74,6 +74,10 @@ python -m unittest discover -s tools/library_tests
 
 Windows 中文输出环境可设置测试进程 `PYTHONIOENCODING=utf-8` 和 `PYTHONUTF8=1`。日志、模型调用输出、安装试验和渲染缓存保存在本地 `work/validation/`，不提交。本页记录结论、日期、受测范围和证据入口；脚本检查不代替客户端调用、实际 ASR 或 Word 逐页验收。
 
+### officialese-skill 1.3.1 分页验证（2026-12-22）
+
+Windows、Python 3.12.10 下，本技能 7 项回归测试及独立工作目录的 DOCX 烟测通过。用 Microsoft Word 16.0 对比修复前后 8 份合成样例。页尾只剩一行时，四个级别的标题都能从本页起排。连续标题接长段的样例从 3 页减至 2 页。双附件样例中，附件说明与落款仍在第 2 页，两份附件正文分别从第 3、4 页开始。表格引导句和表格仍在同一页。
+
 ### Antigravity 适配（2026-11-27）
 
 七项技能增加 Antigravity 用户级及项目级安装目标、斜杠调用示例和执行说明。Windows 中文及含空格路径下，七项通过包完整性检查、DOCX 样例生成与 Microsoft Word PDF 渲染。会议纪要的合成音频完成 FunASR 主转录及 Qwen3-ASR 全量复核，已核对的文本样例通过纪要生成、版式检查和正式验收。验收使用合成样例与本地脚本，Antigravity 模型会话中的成文质量需另行实测。

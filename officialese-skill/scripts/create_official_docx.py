@@ -484,13 +484,30 @@ HEADINGS = {
     3: (BODY_FONT, True, STYLE_H3),  # 1.仿宋_GB2312加粗
     4: (BODY_FONT, True, STYLE_H4),  # （1）仿宋_GB2312加粗
 }
+HEADING_STYLES = {style for _, _, style in HEADINGS.values()}
 
 
 def add_heading(doc: Document, text: str, level: int) -> None:
     font, bold, style = HEADINGS.get(level, HEADINGS[4])
     p = add_text_paragraph(doc, text, font=font, bold=bold, style=style,
                            line_pt=TITLE_LINE_PT, keep_serial=level >= 4)
-    p.paragraph_format.keep_with_next = True  # 标题不单独留在页末
+    # 标题随正文自然分页，避免连续标题与后面的表格或落款整组移至下页。
+    fmt = p.paragraph_format
+    fmt.page_break_before = False
+    fmt.keep_with_next = False
+    fmt.keep_together = False
+    fmt.widow_control = False
+
+
+def keep_previous_with_next(doc: Document, *, skip_blank: bool = False) -> None:
+    """表格、附件说明和落款可与前段同页，但不可重新绑定各级标题。"""
+    paragraphs = doc.paragraphs
+    if not paragraphs:
+        return
+    previous = paragraphs[-1]
+    if previous.style.name in HEADING_STYLES or (skip_blank and not previous.text.strip()):
+        return
+    previous.paragraph_format.keep_with_next = True
 
 
 def column_widths_pt(all_rows: list, n_cols: int, total_pt: float) -> list[float]:
@@ -529,8 +546,7 @@ def add_table(doc: Document, rows: list[list], header: bool = True) -> None:
     all_rows = [[("" if cell is None else str(cell)) for cell in row] for row in rows if row]
     if not all_rows:
         return
-    if doc.paragraphs and doc.paragraphs[-1].text.strip():
-        doc.paragraphs[-1].paragraph_format.keep_with_next = True  # 引导句与表格同页
+    keep_previous_with_next(doc, skip_blank=True)  # 引导句与表格同页
     n_cols = max(len(row) for row in all_rows)
     table = doc.add_table(rows=len(all_rows), cols=n_cols)
     table.style = "Table Grid"
@@ -623,9 +639,9 @@ def add_attachments(doc: Document, attachments: list[str], *, keep_with_body: bo
     names = [name for a in attachments or [] if (name := normalize_attachment_name(a))]
     if not names:
         return
-    if keep_with_body and doc.paragraphs:
+    if keep_with_body:
         # 有落款时，正文末段随附件说明、落款同页，落款页不只剩附件和署名。
-        doc.paragraphs[-1].paragraph_format.keep_with_next = True
+        keep_previous_with_next(doc)
     add_blank_line(doc).paragraph_format.keep_with_next = keep_with_body
     label = "附件："
     label_start = TWO_CHAR_INDENT_PT
@@ -671,8 +687,7 @@ def add_signature_block(doc: Document, issuer: str | None, date: str | None,
             add_text_paragraph(doc, note)
         return
     # 落款不单独成页：附件说明（或正文末段）、两行空行与署名连在一起。
-    if doc.paragraphs:
-        doc.paragraphs[-1].paragraph_format.keep_with_next = True
+    keep_previous_with_next(doc)
     for _ in range(2):
         add_blank_line(doc).paragraph_format.keep_with_next = True
     width = max(text_width_pt(issuer), text_width_pt(date))
